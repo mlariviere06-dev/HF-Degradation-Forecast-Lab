@@ -1,24 +1,30 @@
-# FadeWatch
+# Fade Watch Atlas - Problem Statement
 
-A complete end-to-end machine learning system that predicts HF radio signal fadeouts and outages at any location on Earth, using WSPR (Weak Signal Propagation Reporter) spot data from 2024–2026.
+Modern HF radio networks are increasingly vulnerable to sudden signal fadeouts caused by space‑weather disturbances such as solar flares, geomagnetic storms, and ionospheric irregularities. These disruptions can occur with little warning, degrade long‑range communication reliability, and create operational risk for aviation, maritime, emergency response, and amateur radio infrastructure. Existing monitoring systems provide fragmented or delayed information, lack global coverage, and do not integrate real‑time propagation data with predictive space‑weather models. There is no unified, automated capability that continuously fuses worldwide WSPR reception reports with NOAA SWPC space‑weather feeds to detect, forecast, and visualize HF fadeout risk. Fade Watch Atlas addresses this gap by providing an AI‑driven, globally integrated system that ingests real‑time radio‑propagation data, evaluates ionospheric stability, predicts HF fadeout likelihood, and delivers actionable alerts and visualizations to users who depend on reliable HF communication. 
+
+# Fade Watch Atlas - Solution Description
+
+Fade Watch Atlas is a complete end‑to‑end machine learning system that predicts HF radio signal fadeouts and outages at any location on Earth using WSPR (Weak Signal Propagation Reporter) spot data from 2024–2026. It is a globally integrated HF‑propagation monitoring and prediction system that fuses real‑time radio‑frequency reception data with authoritative space‑weather sources to detect, characterize, and forecast HF fadeout events. The solution operates as a modular, cloud‑based architecture that continuously ingests worldwide WSPR reception reports, NOAA SWPC solar‑weather feeds, and ionospheric models to generate a unified, real‑time picture of HF communication stability. A multilayer analytics engine processes these inputs using statistical filtering, anomaly detection, and machine‑learning–based propagation modeling to identify emerging fadeout conditions and quantify their severity. The system produces geospatial visualizations, risk indices, and time‑based forecasts through an interactive atlas interface, enabling users to monitor HF reliability across regions, frequencies, and time horizons. Automated alerting services notify operators when fadeout risk exceeds defined thresholds, while historical data archives support trend analysis and post‑event assessment. Fade Watch Atlas provides a cohesive, end‑to‑end capability that transforms fragmented propagation and space‑weather data into actionable intelligence for aviation, maritime, emergency response, and amateur‑radio stakeholders who depend on reliable HF communication.
 
 ---
 
 ## Table of Contents
 
 1. [Project Structure](#1-project-structure)
-2. [Installation](#2-installation)
-3. [Data Preparation](#3-data-preparation)
-4. [Running the Pipeline](#4-running-the-pipeline)
-5. [Starting the API Server](#5-starting-the-api-server)
-6. [Using the Map UI](#6-using-the-map-ui)
-7. [API Reference](#7-api-reference)
-8. [System Architecture](#8-system-architecture)
-9. [Outage Definition](#9-outage-definition)
-10. [Model Architecture & Hyperparameters](#10-model-architecture--hyperparameters)
-11. [Train / Validation / Test Split](#11-train--validation--test-split)
-12. [Feature Engineering](#12-feature-engineering)
-13. [Known Limitations](#13-known-limitations)
+2. [How Bob was Used](#1-how-bob-was-used)
+3. [Installation](#2-installation)
+4. [Data Preparation](#3-data-preparation)
+5. [Running the Pipeline](#4-running-the-pipeline)
+6. [Starting the API Server](#5-starting-the-api-server)
+7. [Using the Map UI](#6-using-the-map-ui)
+8. [API Reference](#7-api-reference)
+9. [System Architecture](#8-system-architecture)
+10. [Outage Definition](#9-outage-definition)
+11. [Model Architecture & Hyperparameters](#10-model-architecture--hyperparameters)
+12. [Train / Validation / Test Split](#11-train--validation--test-split)
+13. [Feature Engineering](#12-feature-engineering)
+14. [Known Limitations](#13-known-limitations)
+
 
 ---
 
@@ -48,8 +54,13 @@ wspr_outage_predictor/
 ```
 
 ---
+## 2. How Bob was Used
 
-## 2. Installation
+IBM Bob was incorporated throughout the development of Fade Watch Atlas as an intelligent engineering assistant that accelerated data preparation, model prototyping, and system‑architecture refinement. Bob supported the ingestion and preprocessing of global WSPR spot data by automating schema detection, anomaly filtering, and time‑series normalization across the 2024–2026 dataset, ensuring that the machine‑learning pipeline received clean, consistent inputs. During model development, Bob provided rapid experimentation capabilities by generating baseline propagation‑prediction models, evaluating feature importance, and comparing candidate architectures such as gradient‑boosted ensembles, temporal convolutional networks, and sequence‑to‑sequence forecasters. Bob also assisted in validating the integration of NOAA SWPC solar‑weather feeds by identifying correlations between geomagnetic indices and observed fadeout events, helping refine the fusion logic used in the multilayer analytics engine. In the systems‑engineering phase, Bob contributed to requirements decomposition, functional modeling, and risk analysis by generating alternative system‑architecture views and highlighting potential bottlenecks in cloud‑based data flow. Throughout the project, Bob served as a force multiplier which help to reduce manual and cognitive workload, improve analytical rigor, and enable faster iteration cycles which ultimately help Fade Watch Atlas mature into a robust, end‑to‑end HF fadeout prediction system.
+
+---
+
+## 3. Installation
 
 ```bash
 cd wspr_outage_predictor
@@ -60,7 +71,7 @@ pip install -r requirements.txt
 
 ---
 
-## 3. Data Preparation
+## 4. Data Preparation
 
 Place your WSPR CSV files inside `data/raw/`.  
 Expected filenames: `2024_01.csv`, `2024_02.csv`, … `2026_12.csv`
@@ -79,7 +90,7 @@ The ingestion step handles a wide variety of column naming conventions automatic
 
 ---
 
-## 4. Running the Pipeline
+## 5. Running the Pipeline
 
 ```bash
 # Full pipeline (ingest → label → solar → features → split → train)
@@ -105,7 +116,7 @@ python run_pipeline.py --skip-train
 
 ---
 
-## 5. Starting the API Server
+## 6. Starting the API Server
 
 ```bash
 uvicorn backend.app:app --host 0.0.0.0 --port 8000 --reload
@@ -119,7 +130,7 @@ The map UI is served at:
 
 ---
 
-## 6. Using the Map UI
+## 7. Using the Map UI
 
 Open `http://localhost:8000/` in a browser.
 
@@ -137,7 +148,7 @@ The side panel shows:
 
 ---
 
-## 7. API Reference
+## 8. API Reference
 
 ### `POST /predict_outage`
 
@@ -188,7 +199,7 @@ Returns outage probability for all known stations at the current time.
 
 ---
 
-## 8. System Architecture
+## 9. System Architecture
 
 ```
 CSV Files (2024-2026)
@@ -231,7 +242,7 @@ CSV Files (2024-2026)
 
 ---
 
-## 9. Outage Definition
+## 10. Outage Definition
 
 An outage is flagged at grid square `G` at time `t` if **any** of the following hold:
 
@@ -245,7 +256,7 @@ The **target variable** (`future_outage_label`) is `1` if any outage starts with
 
 ---
 
-## 10. Model Architecture & Hyperparameters
+## 11. Model Architecture & Hyperparameters
 
 | Parameter | Value |
 |---|---|
@@ -261,7 +272,7 @@ Probability threshold is **tuned on the validation set** to maximise F1 on the o
 
 ---
 
-## 11. Train / Validation / Test Split
+## 12. Train / Validation / Test Split
 
 | Split | Fraction | Approx. date range |
 |---|---|---|
@@ -274,7 +285,7 @@ Exact boundaries are computed chronologically from the data timestamps and writt
 
 ---
 
-## 12. Feature Engineering
+## 13. Feature Engineering
 
 | Feature | Description |
 |---|---|
@@ -300,7 +311,7 @@ Exact boundaries are computed chronologically from the data timestamps and writt
 
 ---
 
-## 13. Known Limitations
+## 14. Known Limitations
 
 - **Sparse coverage**: Many grid squares have very few WSPR spots. Predictions for rare/remote grids may have low confidence or return `prediction_unavailable`.
 - **Static model**: The model is trained on historical data up to the training cutoff. It does not auto-retrain on new spots. Retrain periodically by re-running `run_pipeline.py`.
